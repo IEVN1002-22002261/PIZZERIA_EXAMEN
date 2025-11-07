@@ -1,0 +1,13 @@
+{% macro campo(field) %}
+<div class="mb-2">
+    {{ field.label }}<br>
+    {{ field(class="form-control") }}
+    {% if field.errors %}
+        <ul>
+            {% for error in field.errors %}
+                <li style="color:red;">{{ error }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</div>
+{% endmacro %}

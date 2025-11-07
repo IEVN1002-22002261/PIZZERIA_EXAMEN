@@ -1,0 +1,128 @@
+{% import "_macros.html" as macro %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Pizzería Examen</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #a9c2de; }
+        .contenedor { background-color: #a9c2de; padding: 20px; border-radius: 10px; }
+        .form-section { border: 1px solid #777; padding: 10px; border-radius: 8px; margin-bottom: 15px; }
+        .ventas-section { background-color: #d0d3d8; padding: 10px; border-radius: 8px; }
+    </style>
+</head>
+<body class="container mt-4">
+
+<div class="contenedor">
+    <h2 class="text-center mb-4">Pizzería Examen</h2>
+
+    <form method="POST" novalidate>
+        <div class="row">
+            <div class="col-md-4">{{ macro.campo(form.nombre) }}</div>
+            <div class="col-md-4">{{ macro.campo(form.direccion) }}</div>
+            <div class="col-md-4">{{ macro.campo(form.telefono) }}</div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 form-section">
+                <h5>Tamaño Pizza</h5>
+                {% for subfield in form.tamano %}
+                <div class="form-check">
+                    {{ subfield(class="form-check-input") }} {{ subfield.label.text }}
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="col-md-6 form-section">
+                <h5>Ingredientes</h5>
+                <div class="form-check">{{ form.jamon(class="form-check-input") }} {{ form.jamon.label }}</div>
+                <div class="form-check">{{ form.pina(class="form-check-input") }} {{ form.pina.label }}</div>
+                <div class="form-check">{{ form.champinones(class="form-check-input") }} {{ form.champinones.label }}</div>
+                {{ macro.campo(form.cantidad) }}
+                <button name="btnAgregar" class="btn btn-success mt-2">Agregar</button>
+            </div>
+        </div>
+
+        <hr>
+        <h4>Detalle del Pedido</h4>
+        {% if detalle %}
+        <table class="table table-bordered table-sm bg-light">
+            <thead class="table-secondary">
+                <tr>
+                    <th>#</th>
+                    <th>Tamaño</th>
+                    <th>Ingredientes</th>
+                    <th>Cantidad</th>
+                    <th>Subtotal</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in detalle %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ item.tamano }}</td>
+                    <td>{{ item.ingredientes }}</td>
+                    <td>{{ item.cantidad }}</td>
+                    <td>${{ item.subtotal }}</td>
+                    <td>
+                        <form method="POST" style="display:inline;">
+                            <input type="hidden" name="index" value="{{ loop.index0 }}">
+                            <button name="btnQuitar" class="btn btn-danger btn-sm">Quitar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No hay pizzas en el pedido.</p>
+        {% endif %}
+
+        <div class="text-end mt-3">
+            <button name="btnTerminar" class="btn btn-primary">Terminar Pedido</button>
+        </div>
+    </form>
+
+    {% if mensaje %}
+    <div class="alert alert-info mt-3 text-center">{{ mensaje }}</div>
+    {% endif %}
+
+    <hr>
+    <div class="ventas-section mt-3">
+        <h4>Ventas del día</h4>
+        {% if ventas %}
+        <table class="table table-striped table-sm bg-light">
+            <thead class="table-secondary">
+                <tr>
+                    <th>Cliente</th>
+                    <th>Dirección</th>
+                    <th>Teléfono</th>
+                    <th>Fecha</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in ventas %}
+                <tr>
+                    <td>{{ v.nombre }}</td>
+                    <td>{{ v.direccion }}</td>
+                    <td>{{ v.telefono }}</td>
+                    <td>{{ v.fecha }}</td>
+                    <td>${{ v.total }}</td>
+                </tr>
+                {% endfor %}
+                <tr class="table-info fw-bold">
+                    <td colspan="4" class="text-end">Total general:</td>
+                    <td>${{ total_dia }}</td>
+                </tr>
+            </tbody>
+        </table>
+        {% else %}
+        <p>No hay ventas registradas.</p>
+        {% endif %}
+    </div>
+</div>
+</body>
+</html>
